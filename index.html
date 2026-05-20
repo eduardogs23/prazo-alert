@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Controle de Prazos</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f11;
+    --surface: #18181c;
+    --surface2: #212127;
+    --border: #2a2a32;
+    --accent: #ff4d4d;
+    --accent2: #ff8c42;
+    --ok: #3dd68c;
+    --warn: #ffd166;
+    --text: #f0f0f4;
+    --muted: #6b6b80;
+    --mono: 'DM Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 28px 40px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: rgba(15,15,17,0.92);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-dot {
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .btn-verificar {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-verificar:hover { color: var(--text); border-color: var(--muted); }
+
+  /* ── MAIN ── */
+  main { padding: 40px; max-width: 1200px; margin: 0 auto; }
+
+  /* ── STATS ── */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    transition: border-color 0.2s;
+  }
+  .stat:hover { border-color: var(--muted); }
+
+  .stat-label {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .stat.danger .stat-value { color: var(--accent); }
+  .stat.ok-stat .stat-value { color: var(--ok); }
+
+  /* ── SECTION TITLE ── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  /* ── BOTÃO ADICIONAR ── */
+  .btn-add {
+    font-family: var(--mono);
+    font-size: 13px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-add:hover { background: #ff3333; transform: translateY(-1px); }
+
+  /* ── TABELA ── */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead th {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 16px 20px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-weight: 500;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface2); }
+
+  td {
+    padding: 16px 20px;
+    font-size: 14px;
+  }
+
+  .num {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .date-cell {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* ── BADGES ── */
+  .badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+
+  .badge-pendente { background: rgba(255,209,102,0.15); color: var(--warn); }
+  .badge-enviado  { background: rgba(61,214,140,0.15);  color: var(--ok); }
+
+  .restante-ok      { color: var(--ok); font-family: var(--mono); font-size: 13px; }
+  .restante-urgente { color: var(--warn); font-family: var(--mono); font-size: 13px; font-weight: 500; }
+  .restante-hoje    { color: var(--accent2); font-family: var(--mono); font-size: 13px; font-weight: 700; }
+  .restante-vencido { color: var(--accent); font-family: var(--mono); font-size: 13px; font-weight: 700; }
+
+  /* ── AÇÕES ── */
+  .actions { display: flex; gap: 8px; }
+
+  .btn-action {
+    font-family: var(--mono);
+    font-size: 11px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    padding: 5px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-action:hover { color: var(--text); border-color: var(--muted); }
+  .btn-action.send:hover  { color: var(--ok); border-color: var(--ok); }
+  .btn-action.del:hover   { color: var(--accent); border-color: var(--accent); }
+
+  .btn-action:disabled { opacity: 0.35; cursor: default; }
+
+  /* ── EMPTY STATE ── */
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty p { font-size: 14px; }
+
+  /* ── MODAL ── */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px;
+    width: 100%;
+    max-width: 440px;
+    transform: translateY(20px);
+    transition: transform 0.2s;
+  }
+  .overlay.open .modal { transform: translateY(0); }
+
+  .modal h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    margin-bottom: 28px;
+  }
+
+  .field { margin-bottom: 20px; }
+
+  .field label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .field input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .field input:focus { border-color: var(--accent); }
+
+  .modal-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  .btn-cancel {
+    flex: 1;
+    font-family: var(--mono);
+    font-size: 13px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-cancel:hover { color: var(--text); border-color: var(--muted); }
+
+  .btn-confirm {
+    flex: 2;
+    font-family: var(--mono);
+    font-size: 13px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background 0.2s;
+  }
+  .btn-confirm:hover { background: #ff3333; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-family: var(--mono);
+    font-size: 13px;
+    z-index: 300;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s;
+    max-width: 340px;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.success { border-color: var(--ok); color: var(--ok); }
+  .toast.error   { border-color: var(--accent); color: var(--accent); }
+
+  /* ── ALERTA ENVIADO ── */
+  .alerta-sim { color: var(--ok); font-size: 16px; }
+  .alerta-nao { color: var(--border); font-size: 16px; }
+
+  @media (max-width: 768px) {
+    header { padding: 20px; }
+    main { padding: 20px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    table { font-size: 12px; }
+    td, thead th { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    Controle de Prazos
+  </div>
+  <button class="btn-verificar" onclick="verificarAlertas()">↻ Verificar alertas</button>
+</header>
+
+<main>
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-label">Total</div>
+      <div class="stat-value" id="stat-total">—</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Pendentes</div>
+      <div class="stat-value" id="stat-pendentes">—</div>
+    </div>
+    <div class="stat ok-stat">
+      <div class="stat-label">Enviados</div>
+      <div class="stat-value" id="stat-enviados">—</div>
+    </div>
+    <div class="stat danger">
+      <div class="stat-label">Vencendo</div>
+      <div class="stat-value" id="stat-vencendo">—</div>
+    </div>
+  </div>
+
+  <!-- Tabela -->
+  <div class="section-header">
+    <div class="section-title">Registros</div>
+    <button class="btn-add" onclick="abrirModal()">
+      <span>+</span> Novo registro
+    </button>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Nº Cadastro</th>
+          <th>Entrada</th>
+          <th>Vencimento</th>
+          <th>Restante</th>
+          <th>Status</th>
+          <th>Alerta</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody id="tbody">
+        <tr><td colspan="7"><div class="empty"><div class="empty-icon">⏳</div><p>Carregando...</p></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<!-- Modal -->
+<div class="overlay" id="overlay" onclick="fecharModal(event)">
+  <div class="modal">
+    <h2>Novo Registro</h2>
+    <div class="field">
+      <label>Número do Cadastro</label>
+      <input type="text" id="input-numero" placeholder="Ex: 2024-001" />
+    </div>
+    <div class="field">
+      <label>Data de Entrada <span style="color:var(--muted)">(opcional — padrão: hoje)</span></label>
+      <input type="date" id="input-data" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="fecharModal()">Cancelar</button>
+      <button class="btn-confirm" onclick="adicionarRegistro()">Adicionar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  async function carregarDados() {
+    const [regs, stats] = await Promise.all([
+      fetch('/api/registros').then(r => r.json()),
+      fetch('/api/stats').then(r => r.json())
+    ]);
+
+    document.getElementById('stat-total').textContent     = stats.total;
+    document.getElementById('stat-pendentes').textContent = stats.pendentes;
+    document.getElementById('stat-enviados').textContent  = stats.enviados;
+    document.getElementById('stat-vencendo').textContent  = stats.vencendo;
+
+    const tbody = document.getElementById('tbody');
+
+    if (regs.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7"><div class="empty"><div class="empty-icon">📋</div><p>Nenhum registro cadastrado ainda.</p></div></td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = regs.map(r => {
+      const classeRestante = {
+        ok: 'restante-ok',
+        urgente: 'restante-urgente',
+        hoje: 'restante-hoje',
+        vencido: 'restante-vencido'
+      }[r.urgencia] || 'restante-ok';
+
+      const statusBadge = r.status === 'Enviado'
+        ? `<span class="badge badge-enviado">Enviado</span>`
+        : `<span class="badge badge-pendente">Pendente</span>`;
+
+      const alertaIcon = r.alerta_enviado
+        ? `<span class="alerta-sim" title="Alerta enviado">✓</span>`
+        : `<span class="alerta-nao">—</span>`;
+
+      const btnEnviar = r.status === 'Pendente'
+        ? `<button class="btn-action send" onclick="marcarEnviado(${r.id})">✓ Enviado</button>`
+        : `<button class="btn-action" disabled>✓ Enviado</button>`;
+
+      return `
+        <tr>
+          <td><span class="num">${r.numero}</span></td>
+          <td><span class="date-cell">${r.data_entrada}</span></td>
+          <td><span class="date-cell">${r.data_vencimento}</span></td>
+          <td><span class="${classeRestante}">${r.restante}</span></td>
+          <td>${statusBadge}</td>
+          <td>${alertaIcon}</td>
+          <td>
+            <div class="actions">
+              ${btnEnviar}
+              <button class="btn-action del" onclick="deletarRegistro(${r.id})">✕</button>
+            </div>
+          </td>
+        </tr>`;
+    }).join('');
+  }
+
+  function abrirModal() {
+    document.getElementById('overlay').classList.add('open');
+    document.getElementById('input-numero').focus();
+  }
+
+  function fecharModal(e) {
+    if (!e || e.target === document.getElementById('overlay')) {
+      document.getElementById('overlay').classList.remove('open');
+      document.getElementById('input-numero').value = '';
+      document.getElementById('input-data').value = '';
+    }
+  }
+
+  async function adicionarRegistro() {
+    const numero = document.getElementById('input-numero').value.trim();
+    const data   = document.getElementById('input-data').value;
+    if (!numero) { toast('Informe o número do cadastro.', 'error'); return; }
+
+    const res = await fetch('/api/adicionar', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ numero, data_entrada: data })
+    }).then(r => r.json());
+
+    toast(res.msg, res.ok ? 'success' : 'error');
+    if (res.ok) { fecharModal(); carregarDados(); }
+  }
+
+  async function marcarEnviado(id) {
+    const res = await fetch('/api/marcar_enviado', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ id })
+    }).then(r => r.json());
+    toast(res.msg, res.ok ? 'success' : 'error');
+    if (res.ok) carregarDados();
+  }
+
+  async function deletarRegistro(id) {
+    if (!confirm('Excluir este registro?')) return;
+    const res = await fetch('/api/deletar', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ id })
+    }).then(r => r.json());
+    toast(res.msg, res.ok ? 'success' : 'error');
+    if (res.ok) carregarDados();
+  }
+
+  async function verificarAlertas() {
+    const res = await fetch('/api/verificar_alertas', { method: 'POST' }).then(r => r.json());
+    toast(res.msg, 'success');
+    carregarDados();
+  }
+
+  function toast(msg, type = 'success') {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = `toast ${type} show`;
+    setTimeout(() => el.classList.remove('show'), 3000);
+  }
+
+  // Enter no modal
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') fecharModal();
+    if (e.key === 'Enter' && document.getElementById('overlay').classList.contains('open')) {
+      adicionarRegistro();
+    }
+  });
+
+  carregarDados();
+  setInterval(carregarDados, 60000); // atualiza a cada 1 min
+</script>
+</body>
+</html>
